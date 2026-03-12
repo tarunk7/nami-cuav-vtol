@@ -1,0 +1,546 @@
+<?xml version="1.0"?>
+<!--
+  NAMI-CUAV-1  |  C-UAS VTOL Quadplane Tiltrotor
+  Gazebo Harmonic (gz-sim 8 / SDF 1.9)
+
+  Coordinate frame (Gazebo / ROS):
+    X  = forward (nose)
+    Y  = left
+    Z  = up
+
+  Motor layout (top view):
+        FL ——— FR
+         \   /
+          [=]   fuselage
+         /   \
+        RL ——— RR
+
+  Tilt joints (0 = hover / rotors up, π/2 = cruise / rotors forward):
+    axis = +Y  →  rotate nose-down = thrust from Z→X
+-->
+<sdf version="1.9">
+<model name="nami_cuav_vtol">
+  <static>false</static>
+  <self_collide>false</self_collide>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       BASE LINK  —  fuselage + wings + tail + sensors (all rigid)
+       Fuselage STL is generated along Z (nose at z=0, tail at z=0.90).
+       We rotate it -90° about Y so nose points along +X, then shift
+       so that the CG (≈38% from nose = 0.342 m) sits at the origin.
+       ═══════════════════════════════════════════════════════════════════ -->
+  <link name="base_link">
+    <inertial>
+      <mass>3.60</mass>
+      <inertia>
+        <ixx>0.070</ixx><ixy>0</ixy><ixz>0</ixz>
+        <iyy>0.038</iyy><iyz>0</iyz>
+        <izz>0.092</izz>
+      </inertia>
+    </inertial>
+
+    <!-- ── Fuselage ─────────────────────────────────────────────── -->
+    <visual name="fuselage">
+      <!-- rotate 90° about Y (Z→X), translate so CG (z=0.342 of mesh) = origin -->
+      <pose>0 0 0  0 -1.5708 0</pose>
+      <geometry>
+        <mesh><uri>model://nami_cuav_vtol/meshes/fuselage.stl</uri>
+              <scale>1 1 1</scale></mesh>
+      </geometry>
+      <material>
+        <diffuse>0.14 0.14 0.17 1</diffuse>
+        <specular>0.25 0.25 0.28 1</specular>
+        <ambient>0.05 0.05 0.07 1</ambient>
+      </material>
+    </visual>
+    <collision name="fuselage_col">
+      <geometry><capsule><radius>0.062</radius><length>0.75</length></capsule></geometry>
+    </collision>
+
+    <!-- ── Wing LEFT (mesh Y = span outward, root at Y=0) ───────── -->
+    <visual name="wing_left">
+      <pose>0.035 0.02 0  0 0 0</pose>
+      <geometry>
+        <mesh><uri>model://nami_cuav_vtol/meshes/wing.stl</uri></mesh>
+      </geometry>
+      <material>
+        <diffuse>0.18 0.18 0.21 1</diffuse>
+        <specular>0.15 0.15 0.18 1</specular>
+        <ambient>0.06 0.06 0.08 1</ambient>
+      </material>
+    </visual>
+    <collision name="wing_left_col">
+      <pose>0.05 0.26 0  0 0 0</pose>
+      <geometry><box><size>0.20 0.52 0.022</size></box></geometry>
+    </collision>
+
+    <!-- ── Wing RIGHT (mirror about X-Z plane: negate Y, flip Z-rot) -->
+    <visual name="wing_right">
+      <!-- mirror: rotate 180° about Z (flips Y), shift root to -Y side -->
+      <pose>0.035 -0.02 0  0 0 3.14159</pose>
+      <geometry>
+        <mesh><uri>model://nami_cuav_vtol/meshes/wing.stl</uri></mesh>
+      </geometry>
+      <material>
+        <diffuse>0.18 0.18 0.21 1</diffuse>
+        <specular>0.15 0.15 0.18 1</specular>
+        <ambient>0.06 0.06 0.08 1</ambient>
+      </material>
+    </visual>
+    <collision name="wing_right_col">
+      <pose>0.05 -0.26 0  0 0 0</pose>
+      <geometry><box><size>0.20 0.52 0.022</size></box></geometry>
+    </collision>
+
+    <!-- ── V-Tail LEFT (35° dihedral, aft fuselage) ─────────────── -->
+    <visual name="vtail_left">
+      <!-- Tail at x≈-0.32 (aft), dihedral 35° = rotate +0.6109 rad about X -->
+      <pose>-0.32 0.005 0.025  0.6109 0 0</pose>
+      <geometry>
+        <mesh><uri>model://nami_cuav_vtol/meshes/vtail.stl</uri></mesh>
+      </geometry>
+      <material>
+        <diffuse>0.16 0.16 0.20 1</diffuse>
+        <specular>0.12 0.12 0.15 1</specular>
+        <ambient>0.05 0.05 0.07 1</ambient>
+      </material>
+    </visual>
+
+    <!-- ── V-Tail RIGHT ──────────────────────────────────────────── -->
+    <visual name="vtail_right">
+      <pose>-0.32 -0.005 0.025  -0.6109 0 3.14159</pose>
+      <geometry>
+        <mesh><uri>model://nami_cuav_vtol/meshes/vtail.stl</uri></mesh>
+      </geometry>
+      <material>
+        <diffuse>0.16 0.16 0.20 1</diffuse>
+        <specular>0.12 0.12 0.15 1</specular>
+        <ambient>0.05 0.05 0.07 1</ambient>
+      </material>
+    </visual>
+
+    <!-- ── EO/IR Sensor Dome (chin-mounted, under nose) ─────────── -->
+    <visual name="sensor_dome">
+      <pose>0.30 0 -0.052  0 0 0</pose>
+      <geometry>
+        <mesh><uri>model://nami_cuav_vtol/meshes/sensor_dome.stl</uri></mesh>
+      </geometry>
+      <material>
+        <diffuse>0.04 0.04 0.04 1</diffuse>
+        <specular>0.60 0.60 0.65 1</specular>
+        <ambient>0.02 0.02 0.02 1</ambient>
+      </material>
+    </visual>
+
+    <!-- ── Landing Gear (4 legs) ─────────────────────────────────── -->
+    <visual name="gear_fl">
+      <pose>0.20  0.10 -0.065  0 1.5708 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
+    </visual>
+    <visual name="gear_fr">
+      <pose>0.20 -0.10 -0.065  0 1.5708 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
+    </visual>
+    <visual name="gear_rl">
+      <pose>-0.15  0.10 -0.065  0 1.5708 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
+    </visual>
+    <visual name="gear_rr">
+      <pose>-0.15 -0.10 -0.065  0 1.5708 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
+    </visual>
+
+    <!-- ── Sensors ───────────────────────────────────────────────── -->
+    <sensor name="imu" type="imu">
+      <always_on>true</always_on><update_rate>200</update_rate>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>2e-4</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.017</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.017</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.017</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+
+    <sensor name="gps" type="navsat">
+      <always_on>true</always_on><update_rate>10</update_rate>
+      <navsat>
+        <position_sensing><horizontal><noise type="gaussian"><mean>0</mean><stddev>0.5</stddev></noise></horizontal>
+          <vertical><noise type="gaussian"><mean>0</mean><stddev>0.8</stddev></noise></vertical>
+        </position_sensing>
+      </navsat>
+    </sensor>
+
+    <sensor name="air_pressure" type="air_pressure">
+      <always_on>true</always_on><update_rate>50</update_rate>
+      <air_pressure>
+        <reference_altitude>0</reference_altitude>
+        <pressure><noise type="gaussian"><mean>0</mean><stddev>0.01</stddev></noise></pressure>
+      </air_pressure>
+    </sensor>
+
+    <sensor name="magnetometer" type="magnetometer">
+      <always_on>true</always_on><update_rate>100</update_rate>
+    </sensor>
+
+    <!-- EO/IR camera (30fps, 1080p, 60° FOV) -->
+    <sensor name="eo_ir_camera" type="camera">
+      <pose>0.33 0 -0.030  0 0.4 0</pose>
+      <always_on>true</always_on><update_rate>30</update_rate>
+      <camera>
+        <horizontal_fov>1.0472</horizontal_fov>
+        <image><width>1920</width><height>1080</height><format>R8G8B8</format></image>
+        <clip><near>0.05</near><far>2000</far></clip>
+        <noise type="gaussian"><mean>0</mean><stddev>0.007</stddev></noise>
+      </camera>
+    </sensor>
+
+    <!-- 16-beam LiDAR (C-UAS detection, 300m range) -->
+    <sensor name="lidar_cuav" type="gpu_lidar">
+      <pose>0 0 0.075  0 0 0</pose>
+      <always_on>true</always_on><update_rate>20</update_rate>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>720</samples><resolution>1</resolution>
+            <min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>16</samples><resolution>1</resolution>
+            <min_angle>-0.2618</min_angle><max_angle>0.2618</max_angle>
+          </vertical>
+        </scan>
+        <range><min>0.15</min><max>300</max><resolution>0.01</resolution></range>
+        <noise type="gaussian"><mean>0</mean><stddev>0.008</stddev></noise>
+      </lidar>
+    </sensor>
+
+  </link><!-- end base_link -->
+
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MOTOR ASSEMBLY MACRO  (repeated 4×)
+       Each assembly = boom (fixed) + tilt_arm (revolute 0→π/2) +
+                        motor_housing (fixed) + propeller (continuous)
+
+       Motor positions from CG:
+         FL: x=+0.210, y=+0.385   FR: x=+0.210, y=-0.385
+         RL: x=-0.170, y=+0.385   RR: x=-0.170, y=-0.385
+
+       Boom STL is along Z. Booms extend laterally (±Y), so we rotate
+       the boom mesh 90° about X (Z→Y direction).
+
+       Tilt axis = +Y (nose-down rotation takes thrust Z→X).
+       ═══════════════════════════════════════════════════════════════════ -->
+
+  <!-- ─── FRONT-LEFT ──────────────────────────────────────────────────── -->
+  <link name="boom_fl">
+    <pose>0.210  0.385  0  0 0 0</pose>
+    <inertial><mass>0.055</mass>
+      <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+    <visual name="boom_fl_vis">
+      <!-- rotate boom mesh: Z→Y (−90° about X) -->
+      <pose>0  0  0   -1.5708 0 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
+    </visual>
+    <collision name="boom_fl_col">
+      <pose>0 -0.15 0  0 1.5708 0</pose>
+      <geometry><cylinder><radius>0.016</radius><length>0.30</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="boom_fl_joint" type="fixed">
+    <parent>base_link</parent><child>boom_fl</child>
+  </joint>
+
+  <link name="tilt_fl">
+    <pose>0.210  0.385  0  0 0 0</pose>
+    <inertial><mass>0.030</mass>
+      <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
+    <visual name="tilt_fl_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+    </visual>
+  </link>
+  <joint name="tilt_fl_joint" type="revolute">
+    <parent>boom_fl</parent><child>tilt_fl</child>
+    <axis>
+      <xyz expressed_in="__model__">0 1 0</xyz>
+      <limit><lower>0</lower><upper>1.5708</upper><effort>6</effort><velocity>3</velocity></limit>
+      <dynamics><damping>0.08</damping><friction>0.008</friction></dynamics>
+    </axis>
+  </joint>
+
+  <link name="motor_fl">
+    <pose>0.210  0.385  0.065  0 0 0</pose>
+    <inertial><mass>0.110</mass>
+      <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
+    <visual name="motor_fl_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
+    </visual>
+    <collision name="motor_fl_col">
+      <geometry><cylinder><radius>0.036</radius><length>0.058</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="motor_fl_joint" type="fixed">
+    <parent>tilt_fl</parent><child>motor_fl</child>
+  </joint>
+
+  <link name="prop_fl">
+    <pose>0.210  0.385  0.125  0 0 0</pose>
+    <inertial><mass>0.022</mass>
+      <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
+    <visual name="prop_fl_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
+    </visual>
+    <collision name="prop_fl_col">
+      <geometry><cylinder><radius>0.127</radius><length>0.006</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="prop_fl_joint" type="revolute">
+    <parent>motor_fl</parent><child>prop_fl</child>
+    <axis>
+      <xyz expressed_in="__model__">0 0 1</xyz>
+      <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+      <dynamics><damping>8e-4</damping></dynamics>
+    </axis>
+  </joint>
+
+
+  <!-- ─── FRONT-RIGHT ─────────────────────────────────────────────────── -->
+  <link name="boom_fr">
+    <pose>0.210  -0.385  0  0 0 0</pose>
+    <inertial><mass>0.055</mass>
+      <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+    <visual name="boom_fr_vis">
+      <pose>0 0 0   1.5708 0 0</pose><!-- Z→-Y (boom points right) -->
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
+    </visual>
+    <collision name="boom_fr_col">
+      <pose>0 0.15 0  0 1.5708 0</pose>
+      <geometry><cylinder><radius>0.016</radius><length>0.30</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="boom_fr_joint" type="fixed">
+    <parent>base_link</parent><child>boom_fr</child>
+  </joint>
+
+  <link name="tilt_fr">
+    <pose>0.210  -0.385  0  0 0 0</pose>
+    <inertial><mass>0.030</mass>
+      <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
+    <visual name="tilt_fr_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+    </visual>
+  </link>
+  <joint name="tilt_fr_joint" type="revolute">
+    <parent>boom_fr</parent><child>tilt_fr</child>
+    <axis>
+      <xyz expressed_in="__model__">0 1 0</xyz>
+      <limit><lower>0</lower><upper>1.5708</upper><effort>6</effort><velocity>3</velocity></limit>
+      <dynamics><damping>0.08</damping><friction>0.008</friction></dynamics>
+    </axis>
+  </joint>
+
+  <link name="motor_fr">
+    <pose>0.210  -0.385  0.065  0 0 0</pose>
+    <inertial><mass>0.110</mass>
+      <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
+    <visual name="motor_fr_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
+    </visual>
+    <collision name="motor_fr_col">
+      <geometry><cylinder><radius>0.036</radius><length>0.058</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="motor_fr_joint" type="fixed">
+    <parent>tilt_fr</parent><child>motor_fr</child>
+  </joint>
+
+  <link name="prop_fr">
+    <pose>0.210  -0.385  0.125  0 0 0</pose>
+    <inertial><mass>0.022</mass>
+      <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
+    <visual name="prop_fr_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
+    </visual>
+    <collision name="prop_fr_col">
+      <geometry><cylinder><radius>0.127</radius><length>0.006</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="prop_fr_joint" type="revolute">
+    <parent>motor_fr</parent><child>prop_fr</child>
+    <axis>
+      <xyz expressed_in="__model__">0 0 1</xyz>
+      <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+      <dynamics><damping>8e-4</damping></dynamics>
+    </axis>
+  </joint>
+
+
+  <!-- ─── REAR-LEFT ───────────────────────────────────────────────────── -->
+  <link name="boom_rl">
+    <pose>-0.170  0.385  0  0 0 0</pose>
+    <inertial><mass>0.055</mass>
+      <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+    <visual name="boom_rl_vis">
+      <pose>0 0 0   -1.5708 0 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
+    </visual>
+    <collision name="boom_rl_col">
+      <pose>0 -0.15 0  0 1.5708 0</pose>
+      <geometry><cylinder><radius>0.016</radius><length>0.30</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="boom_rl_joint" type="fixed">
+    <parent>base_link</parent><child>boom_rl</child>
+  </joint>
+
+  <link name="tilt_rl">
+    <pose>-0.170  0.385  0  0 0 0</pose>
+    <inertial><mass>0.030</mass>
+      <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
+    <visual name="tilt_rl_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+    </visual>
+  </link>
+  <joint name="tilt_rl_joint" type="revolute">
+    <parent>boom_rl</parent><child>tilt_rl</child>
+    <axis>
+      <xyz expressed_in="__model__">0 1 0</xyz>
+      <limit><lower>0</lower><upper>1.5708</upper><effort>6</effort><velocity>3</velocity></limit>
+      <dynamics><damping>0.08</damping><friction>0.008</friction></dynamics>
+    </axis>
+  </joint>
+
+  <link name="motor_rl">
+    <pose>-0.170  0.385  0.065  0 0 0</pose>
+    <inertial><mass>0.110</mass>
+      <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
+    <visual name="motor_rl_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
+    </visual>
+    <collision name="motor_rl_col">
+      <geometry><cylinder><radius>0.036</radius><length>0.058</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="motor_rl_joint" type="fixed">
+    <parent>tilt_rl</parent><child>motor_rl</child>
+  </joint>
+
+  <link name="prop_rl">
+    <pose>-0.170  0.385  0.125  0 0 0</pose>
+    <inertial><mass>0.022</mass>
+      <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
+    <visual name="prop_rl_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
+    </visual>
+    <collision name="prop_rl_col">
+      <geometry><cylinder><radius>0.127</radius><length>0.006</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="prop_rl_joint" type="revolute">
+    <parent>motor_rl</parent><child>prop_rl</child>
+    <axis>
+      <xyz expressed_in="__model__">0 0 1</xyz>
+      <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+      <dynamics><damping>8e-4</damping></dynamics>
+    </axis>
+  </joint>
+
+
+  <!-- ─── REAR-RIGHT ──────────────────────────────────────────────────── -->
+  <link name="boom_rr">
+    <pose>-0.170  -0.385  0  0 0 0</pose>
+    <inertial><mass>0.055</mass>
+      <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
+    <visual name="boom_rr_vis">
+      <pose>0 0 0   1.5708 0 0</pose>
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
+    </visual>
+    <collision name="boom_rr_col">
+      <pose>0 0.15 0  0 1.5708 0</pose>
+      <geometry><cylinder><radius>0.016</radius><length>0.30</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="boom_rr_joint" type="fixed">
+    <parent>base_link</parent><child>boom_rr</child>
+  </joint>
+
+  <link name="tilt_rr">
+    <pose>-0.170  -0.385  0  0 0 0</pose>
+    <inertial><mass>0.030</mass>
+      <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
+    <visual name="tilt_rr_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
+    </visual>
+  </link>
+  <joint name="tilt_rr_joint" type="revolute">
+    <parent>boom_rr</parent><child>tilt_rr</child>
+    <axis>
+      <xyz expressed_in="__model__">0 1 0</xyz>
+      <limit><lower>0</lower><upper>1.5708</upper><effort>6</effort><velocity>3</velocity></limit>
+      <dynamics><damping>0.08</damping><friction>0.008</friction></dynamics>
+    </axis>
+  </joint>
+
+  <link name="motor_rr">
+    <pose>-0.170  -0.385  0.065  0 0 0</pose>
+    <inertial><mass>0.110</mass>
+      <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
+    <visual name="motor_rr_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
+    </visual>
+    <collision name="motor_rr_col">
+      <geometry><cylinder><radius>0.036</radius><length>0.058</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="motor_rr_joint" type="fixed">
+    <parent>tilt_rr</parent><child>motor_rr</child>
+  </joint>
+
+  <link name="prop_rr">
+    <pose>-0.170  -0.385  0.125  0 0 0</pose>
+    <inertial><mass>0.022</mass>
+      <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
+    <visual name="prop_rr_vis">
+      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
+    </visual>
+    <collision name="prop_rr_col">
+      <geometry><cylinder><radius>0.127</radius><length>0.006</length></cylinder></geometry>
+    </collision>
+  </link>
+  <joint name="prop_rr_joint" type="revolute">
+    <parent>motor_rr</parent><child>prop_rr</child>
+    <axis>
+      <xyz expressed_in="__model__">0 0 1</xyz>
+      <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+      <dynamics><damping>8e-4</damping></dynamics>
+    </axis>
+  </joint>
+
+</model>
+</sdf>
