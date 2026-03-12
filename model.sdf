@@ -44,7 +44,7 @@
       <!-- rotate 90° about Y (Z→X), translate so CG (z=0.342 of mesh) = origin -->
       <pose>0 0 0  0 -1.5708 0</pose>
       <geometry>
-        <mesh><uri>model://nami_cuav_vtol/meshes/fuselage.stl</uri>
+        <mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/fuselage.stl</uri>
               <scale>1 1 1</scale></mesh>
       </geometry>
       <material>
@@ -61,7 +61,7 @@
     <visual name="wing_left">
       <pose>0.035 0.02 0  0 0 0</pose>
       <geometry>
-        <mesh><uri>model://nami_cuav_vtol/meshes/wing.stl</uri></mesh>
+        <mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/wing.stl</uri></mesh>
       </geometry>
       <material>
         <diffuse>0.18 0.18 0.21 1</diffuse>
@@ -79,7 +79,7 @@
       <!-- mirror: rotate 180° about Z (flips Y), shift root to -Y side -->
       <pose>0.035 -0.02 0  0 0 3.14159</pose>
       <geometry>
-        <mesh><uri>model://nami_cuav_vtol/meshes/wing.stl</uri></mesh>
+        <mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/wing.stl</uri></mesh>
       </geometry>
       <material>
         <diffuse>0.18 0.18 0.21 1</diffuse>
@@ -97,7 +97,7 @@
       <!-- Tail at x≈-0.32 (aft), dihedral 35° = rotate +0.6109 rad about X -->
       <pose>-0.32 0.005 0.025  0.6109 0 0</pose>
       <geometry>
-        <mesh><uri>model://nami_cuav_vtol/meshes/vtail.stl</uri></mesh>
+        <mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/vtail.stl</uri></mesh>
       </geometry>
       <material>
         <diffuse>0.16 0.16 0.20 1</diffuse>
@@ -110,7 +110,7 @@
     <visual name="vtail_right">
       <pose>-0.32 -0.005 0.025  -0.6109 0 3.14159</pose>
       <geometry>
-        <mesh><uri>model://nami_cuav_vtol/meshes/vtail.stl</uri></mesh>
+        <mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/vtail.stl</uri></mesh>
       </geometry>
       <material>
         <diffuse>0.16 0.16 0.20 1</diffuse>
@@ -123,7 +123,7 @@
     <visual name="sensor_dome">
       <pose>0.30 0 -0.052  0 0 0</pose>
       <geometry>
-        <mesh><uri>model://nami_cuav_vtol/meshes/sensor_dome.stl</uri></mesh>
+        <mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/sensor_dome.stl</uri></mesh>
       </geometry>
       <material>
         <diffuse>0.04 0.04 0.04 1</diffuse>
@@ -135,22 +135,22 @@
     <!-- ── Landing Gear (4 legs) ─────────────────────────────────── -->
     <visual name="gear_fl">
       <pose>0.20  0.10 -0.065  0 1.5708 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
       <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
     </visual>
     <visual name="gear_fr">
       <pose>0.20 -0.10 -0.065  0 1.5708 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
       <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
     </visual>
     <visual name="gear_rl">
       <pose>-0.15  0.10 -0.065  0 1.5708 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
       <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
     </visual>
     <visual name="gear_rr">
       <pose>-0.15 -0.10 -0.065  0 1.5708 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/landing_gear.stl</uri></mesh></geometry>
       <material><diffuse>0.20 0.20 0.22 1</diffuse></material>
     </visual>
 
@@ -250,7 +250,7 @@
     <visual name="boom_fl_vis">
       <!-- rotate boom mesh: Z→Y (−90° about X) -->
       <pose>0  0  0   -1.5708 0 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
       <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
     </visual>
     <collision name="boom_fl_col">
@@ -267,7 +267,7 @@
     <inertial><mass>0.030</mass>
       <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
     <visual name="tilt_fl_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
       <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
     </visual>
   </link>
@@ -285,7 +285,7 @@
     <inertial><mass>0.110</mass>
       <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
     <visual name="motor_fl_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
       <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
     </visual>
     <collision name="motor_fl_col">
@@ -301,7 +301,7 @@
     <inertial><mass>0.022</mass>
       <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
     <visual name="prop_fl_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
       <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
     </visual>
     <collision name="prop_fl_col">
@@ -325,7 +325,7 @@
       <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
     <visual name="boom_fr_vis">
       <pose>0 0 0   1.5708 0 0</pose><!-- Z→-Y (boom points right) -->
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
       <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
     </visual>
     <collision name="boom_fr_col">
@@ -342,7 +342,7 @@
     <inertial><mass>0.030</mass>
       <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
     <visual name="tilt_fr_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
       <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
     </visual>
   </link>
@@ -360,7 +360,7 @@
     <inertial><mass>0.110</mass>
       <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
     <visual name="motor_fr_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
       <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
     </visual>
     <collision name="motor_fr_col">
@@ -376,7 +376,7 @@
     <inertial><mass>0.022</mass>
       <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
     <visual name="prop_fr_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
       <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
     </visual>
     <collision name="prop_fr_col">
@@ -400,7 +400,7 @@
       <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
     <visual name="boom_rl_vis">
       <pose>0 0 0   -1.5708 0 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
       <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
     </visual>
     <collision name="boom_rl_col">
@@ -417,7 +417,7 @@
     <inertial><mass>0.030</mass>
       <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
     <visual name="tilt_rl_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
       <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
     </visual>
   </link>
@@ -435,7 +435,7 @@
     <inertial><mass>0.110</mass>
       <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
     <visual name="motor_rl_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
       <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
     </visual>
     <collision name="motor_rl_col">
@@ -451,7 +451,7 @@
     <inertial><mass>0.022</mass>
       <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
     <visual name="prop_rl_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
       <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
     </visual>
     <collision name="prop_rl_col">
@@ -475,7 +475,7 @@
       <inertia><ixx>1e-4</ixx><iyy>1e-4</iyy><izz>1e-4</izz></inertia></inertial>
     <visual name="boom_rr_vis">
       <pose>0 0 0   1.5708 0 0</pose>
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/boom.stl</uri></mesh></geometry>
       <material><diffuse>0.13 0.13 0.16 1</diffuse></material>
     </visual>
     <collision name="boom_rr_col">
@@ -492,7 +492,7 @@
     <inertial><mass>0.030</mass>
       <inertia><ixx>5e-5</ixx><iyy>5e-5</iyy><izz>5e-5</izz></inertia></inertial>
     <visual name="tilt_rr_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/tilt_arm.stl</uri></mesh></geometry>
       <material><diffuse>0.28 0.28 0.32 1</diffuse><specular>0.3 0.3 0.3 1</specular></material>
     </visual>
   </link>
@@ -510,7 +510,7 @@
     <inertial><mass>0.110</mass>
       <inertia><ixx>7e-5</ixx><iyy>7e-5</iyy><izz>7e-5</izz></inertia></inertial>
     <visual name="motor_rr_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/motor_housing.stl</uri></mesh></geometry>
       <material><diffuse>0.06 0.06 0.08 1</diffuse><specular>0.5 0.5 0.5 1</specular></material>
     </visual>
     <collision name="motor_rr_col">
@@ -526,7 +526,7 @@
     <inertial><mass>0.022</mass>
       <inertia><ixx>2.8e-4</ixx><iyy>2.8e-4</iyy><izz>5.0e-4</izz></inertia></inertial>
     <visual name="prop_rr_vis">
-      <geometry><mesh><uri>model://nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
+      <geometry><mesh><uri>file:///home/bongy/.gz/models/nami_cuav_vtol/meshes/propeller.stl</uri></mesh></geometry>
       <material><diffuse>0.08 0.08 0.10 1</diffuse><specular>0.2 0.2 0.2 1</specular></material>
     </visual>
     <collision name="prop_rr_col">
